@@ -1,7 +1,5 @@
 # Цена покупателя в чатах Авито
 
-[![Kaggle](https://img.shields.io/badge/Kaggle-%D0%BD%D0%BE%D1%83%D1%82%D0%B1%D1%83%D0%BA-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/ivakinaleksandr/avito-nlp)
-
 Решение задачи извлечения цены из переписки покупателя и продавца.
 **Итог: макро-F1 = 0.906 на тесте** (Товары 0.939, Транспорт 0.937, Недвижимость 0.911, Услуги 0.838).
 
@@ -132,8 +130,6 @@ flowchart LR
 - Не успел: кросс-валидацию по фолдам (out-of-fold предсказания для честного стекинга), доменное MLM-дообучение энкодеров на текстах чатов, третий энкодер в бленде (например, RuModernBERT).
 
 ## Воспроизведение
-
-Ноутбук на Kaggle: [kaggle.com/code/ivakinaleksandr/avito-nlp](https://www.kaggle.com/code/ivakinaleksandr/avito-nlp).
 
 Все ноутбуки рассчитаны на Kaggle: GPU T4 ×2, Internet ON, Save & Run All. Данные соревнования (`train.csv`, `val.csv`, `test.csv`) подключаются как датасет (путь задаётся в `CFG.data_dir`; если файлов там нет, ноутбук сам ищет `train.csv` в `/kaggle/input`).
 
