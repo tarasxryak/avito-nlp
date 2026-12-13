@@ -135,7 +135,11 @@ flowchart LR
 
 Ноутбук на Kaggle: [kaggle.com/code/ivakinaleksandr/avito-nlp](https://www.kaggle.com/code/ivakinaleksandr/avito-nlp).
 
-Все ноутбуки рассчитаны на Kaggle: GPU T4 ×2, Internet ON, Save & Run All. Данные соревнования подключаются как датасет (путь задаётся в `CFG.data_dir`; если файлов там нет, ноутбук сам ищет `train.csv` в `/kaggle/input`).
+Все ноутбуки рассчитаны на Kaggle: GPU T4 ×2, Internet ON, Save & Run All. Данные соревнования (`train.csv`, `val.csv`, `test.csv`) подключаются как датасет (путь задаётся в `CFG.data_dir`; если файлов там нет, ноутбук сам ищет `train.csv` в `/kaggle/input`).
+
+Финальный `answer.csv` (0.906) даёт ноутбук `03`. Достаточно подключить данные и запустить только его: без выхода `02` он сам обучит ruRoBERTa, это и был мой запуск на 5 ч 29 мин.
+
+Зависимости ноутбуков: стандартное окружение Kaggle, через pip ничего не доустанавливается. Ноутбуки 01–03 используют `torch` (в моих запусках 2.11.0+cu130), `transformers`, `numpy`, `pandas`; ноутбук 04 дополнительно `peft`, `bitsandbytes` и `huggingface_hub`. `requirements.txt` нужен только для скриптов в `analysis/`.
 
 | Ноутбук | Что подключить | Что получается | Время на 2×T4 |
 |---|---|---|--:|
