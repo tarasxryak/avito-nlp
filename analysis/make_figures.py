@@ -83,8 +83,7 @@ def fig_progress():
     a2.set_ylim(0.77, 0.955)
     a2.set_ylabel('F1 на тесте')
     a2.set_title('F1 по вертикалям на тесте')
-    a2.legend(loc='lower right', frameon=False, fontsize=9.5, ncol=1)
-    save(fig, 'fig1_progress.png', 'Основной прирост дала вторая модель (XLM-R); сиды и LLM — в пределах шума')
+    save(fig, 'fig1_progress.png', 'Основной прирост дала вторая модель (XLM-R), сиды и LLM в пределах шума')
 
 
 # 2. EDA
@@ -94,7 +93,7 @@ def fig_eda():
     labels = ['Только в сообщениях\nпокупателя', 'И у покупателя,\nи у продавца', 'Только у продавца', 'Не найдена в тексте']
     vals = [loc['buyer_only'], loc['both'], loc['seller_only'], loc['not_found']]
     tot = sum(vals)
-    hbar(a1, labels, vals, [ACCENT, '#9dc8f7', MUTED, MUTED], lambda v: f'{v}  ({v / tot:.1%})', xmax=8200)
+    hbar(a1, labels, vals, [ACCENT, '#9dc8f7', MUTED, MUTED], lambda v: f'{v:,}'.replace(',', '\u2009') + f'  ({v / tot:.1%})', xmax=8200)
     a1.set_xlabel('диалогов с ценой (train)')
     a1.set_title('Где в диалоге встречается эталонная цена')
 
@@ -112,7 +111,7 @@ def fig_eda():
     a2.grid(axis='x', visible=False)
     a2.legend(frameon=False, loc='upper left')
     a2.set_title('Доля NONE по вертикалям: в «Услугах» цен почти нет')
-    save(fig, 'fig2_eda.png', 'Цель — цена, которую предлагает покупатель, а не любая цена в чате')
+    save(fig, 'fig2_eda.png', 'Эталонная цена почти всегда стоит в сообщениях покупателя')
 
 
 # 3. кривая обучения пилота
@@ -123,14 +122,14 @@ def fig_learning():
     for e, v in zip(p['epoch'], p['train_loss']):
         a1.text(e, v + 0.015, f'{v:.3f}', ha='center', va='bottom', fontsize=9.5)
     a1.set_xticks(p['epoch']); a1.set_xlabel('эпоха'); a1.set_ylabel('loss')
-    a1.set_ylim(0, 0.37); a1.set_title('Train loss')
+    a1.set_ylim(0, 0.37); a1.set_xlim(0.7, 3.3); a1.set_title('Train loss')
     a2.plot(p['epoch'], p['val_macro_f1_thr0'], color=ACCENT, lw=2, marker='o', ms=7, mec='white', mew=1.5)
     for e, v in zip(p['epoch'], p['val_macro_f1_thr0']):
         a2.text(e, v + 0.002, f'{v:.4f}', ha='center', va='bottom', fontsize=9.5)
     a2.axhline(R['baselines_val']['regex_candidates_logreg_ranker']['macro'], color=MUTED, lw=1.5, ls='--')
-    a2.text(1.02, 0.745, 'CPU-бейзлайн 0.742', color=INK2, fontsize=9.5, va='bottom')
+    a2.text(0.75, 0.745, 'CPU-бейзлайн 0.742', color=INK2, fontsize=9.5, va='bottom')
     a2.set_xticks(p['epoch']); a2.set_xlabel('эпоха'); a2.set_ylabel('макро-F1 на val')
-    a2.set_ylim(0.72, 0.9); a2.set_title('Макро-F1 на val (порог 0)')
+    a2.set_ylim(0.72, 0.9); a2.set_xlim(0.7, 3.3); a2.set_title('Макро-F1 на val (порог 0)')
     save(fig, 'fig3_learning_curve.png', 'Пилот ruRoBERTa-large: 3 эпохи по ~13 минут на 2×T4, рост к концу замедляется')
 
 
@@ -144,7 +143,7 @@ def fig_errors():
     vals = [e.get(k, 0) for k in order]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(13.5, 4.8), gridspec_kw={'width_ratios': [1.2, 1]})
     hbar(a1, labels, vals, [ACCENT] * 3 + ['#9dc8f7'] * 3, lambda v: str(v), xmax=58)
-    a1.set_xlabel(f'ошибок на val (всего {sum(vals)} из {S["sizes"]["val"]} диалогов)')
+    a1.set_xlabel(f'ошибок на val (всего {sum(vals)} из {S["sizes"]["val"]:,} диалогов)'.replace(',', '\u2009'))
     a1.set_title('Типы ошибок пилотной модели на val')
 
     w = S['which_offer_train_val']
@@ -153,13 +152,13 @@ def fig_errors():
     ys = [w[k] / tot for k in keys]
     a2.bar(names, ys, width=0.55, color=[MUTED, MUTED, ACCENT], edgecolor='white', linewidth=2)
     for n, yv, k in zip(names, ys, keys):
-        a2.text(n, yv + 0.012, f'{yv:.0%}  ({w[k]})', ha='center', va='bottom', fontsize=10)
+        a2.text(n, yv + 0.012, f'{yv:.0%}  ({w[k]:,})'.replace(',', '\u2009'), ha='center', va='bottom', fontsize=10)
     a2.set_ylim(0, 0.68)
     a2.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     a2.grid(axis='x', visible=False)
-    a2.set_ylabel(f'доля диалогов (n = {tot})')
+    a2.set_ylabel(f'доля диалогов (n = {tot:,})'.replace(',', '\u2009'))
     a2.set_title('Какое из чисел покупателя выбирает разметка')
-    save(fig, 'fig4_errors.png', 'Основные ошибки — смысловые: «предлагает ли покупатель цену» и «какую»')
+    save(fig, 'fig4_errors.png', 'Основные ошибки смысловые: «предлагает ли покупатель цену» и «какую»')
 
 
 # 5. уверенность модели и пороги
@@ -172,7 +171,7 @@ def fig_margins():
         vals = np.array(m[key]); yk = len(groups) - 1 - k
         a1.scatter(vals, yk + rng.uniform(-0.28, 0.28, len(vals)), s=9, color=col, alpha=0.45, linewidths=0)
         near = np.mean(np.abs(vals) < 3)
-        a1.text(a1.get_xlim()[1] if False else 41, yk, f'n = {len(vals)}\n|margin| < 3: {near:.0%}', va='center', fontsize=9.5, color=INK)
+        a1.text(41, yk, f'n = {len(vals):,}'.replace(',', '\u2009') + f'\n|margin| < 3: {near:.0%}', va='center', fontsize=9.5, color=INK)
     a1.axvline(0, color=INK, lw=1.2, ls='--')
     a1.text(0.6, 2.47, 'порог 0', fontsize=9.5, color=INK)
     a1.set_yticks(range(len(groups)), [g[2] for g in groups][::-1])

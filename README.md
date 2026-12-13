@@ -1,5 +1,7 @@
 # Цена покупателя в чатах Авито
 
+[![Kaggle](https://img.shields.io/badge/Kaggle-%D0%BD%D0%BE%D1%83%D1%82%D0%B1%D1%83%D0%BA-20BEFF?logo=kaggle&logoColor=white)](https://www.kaggle.com/code/ivakinaleksandr/avito-nlp)
+
 Решение задачи извлечения цены из переписки покупателя и продавца.
 **Итог: макро-F1 = 0.906 на тесте** (Товары 0.939, Транспорт 0.937, Недвижимость 0.911, Услуги 0.838).
 
@@ -20,12 +22,16 @@ flowchart LR
   E --> F{"лучший спан лучше,<br/>чем «нет ответа»?"}
   F -- да --> G[Фрагмент из сообщения покупателя]
   F -- нет --> H[NONE]
+  classDef model fill:#e8f1fc,stroke:#257de0,stroke-width:2px,color:#191919
+  classDef result fill:#257de0,stroke:#257de0,color:#ffffff
+  class C1,C2 model
+  class G,H result
 ```
 
 ## Результаты
 
 | № | Эксперимент | val (честная оценка) | Тест, макро-F1 | Товары | Транспорт | Недвижимость | Услуги |
-|---|---|---|---|---|---|---|---|
+|:-:|---|--:|--:|--:|--:|--:|--:|
 | 0 | Последнее число в сообщениях покупателя (regex) | 0.453 | — | — | — | — | — |
 | 0 | Regex-кандидаты + логистическая регрессия (CPU) | 0.742 | — | 0.828* | 0.862* | 0.731* | 0.548* |
 | 1 | ruRoBERTa-large, 1 модель | 0.885 | 0.888 | 0.920 | 0.924 | 0.903 | 0.804 |
@@ -127,16 +133,23 @@ flowchart LR
 
 ## Воспроизведение
 
+Ноутбук на Kaggle: [kaggle.com/code/ivakinaleksandr/avito-nlp](https://www.kaggle.com/code/ivakinaleksandr/avito-nlp).
+
 Все ноутбуки рассчитаны на Kaggle: GPU T4 ×2, Internet ON, Save & Run All. Данные соревнования подключаются как датасет (путь задаётся в `CFG.data_dir`; если файлов там нет, ноутбук сам ищет `train.csv` в `/kaggle/input`).
 
 | Ноутбук | Что подключить | Что получается | Время на 2×T4 |
-|---|---|---|---|
-| `01_pilot_rurobert` | данные | `answer.csv` (0.888), `val_spans.csv` | 43 мин |
-| `02_seed_ensamble` | данные | `answer.csv` (0.889), логиты ruRoBERTa по сидам | 2 ч 12 мин |
-| `03_xlmr_blend` | данные + выход `02` | `answer.csv` (0.906), `charscores_*.npz`, `blend_report.json` | 5 ч 29 мин* |
-| `04_llm_reranker` | данные + выход `03` | `answer.csv`, `val_llm.csv`, LoRA-адаптер | 1 ч 44 мин |
+|---|---|---|--:|
+| [`01_pilot_rurobert`](notebooks/01_pilot_rurobert.ipynb) | данные | `answer.csv` (0.888), `val_spans.csv` | 43 мин |
+| [`02_seed_ensamble`](notebooks/02_seed_ensamble.ipynb) | данные | `answer.csv` (0.889), логиты ruRoBERTa по сидам | 2 ч 12 мин |
+| [`03_xlmr_blend`](notebooks/03_xlmr_blend.ipynb) | данные + выход `02` | `answer.csv` (0.906), `charscores_*.npz`, `blend_report.json` | 5 ч 29 мин* |
+| [`04_llm_reranker`](notebooks/04_llm_reranker.ipynb) | данные + выход `03` | `answer.csv`, `val_llm.csv`, LoRA-адаптер | 1 ч 44 мин |
 
-Время взято из логов запусков. \* В моём запуске выход `02` не был подключён, и три модели ruRoBERTa обучились заново (2 ч 13 мин); с подключённым выходом ноутбук `03` идёт около 3 ч 15 мин. Если загрузить выход `03` в Kaggle как датасет, Kaggle распакует `.npz` в папки, и ноутбук `04` умеет читать такой вариант. Блоки с `AVITO_SMOKE` нужны для локального CPU-теста ноутбуков на маленьких моделях, на Kaggle они не срабатывают.
+Время взято из логов запусков.
+
+> [!NOTE]
+> \* В моём запуске выход `02` не был подключён, и три модели ruRoBERTa обучились заново (2 ч 13 мин). С подключённым выходом ноутбук `03` идёт около 3 ч 15 мин.
+
+Если загрузить выход `03` в Kaggle как датасет, Kaggle распакует `.npz` в папки, и ноутбук `04` умеет читать такой вариант. Блоки с `AVITO_SMOKE` нужны для локального CPU-теста ноутбуков на маленьких моделях, на Kaggle они не срабатывают.
 
 Графики и цифры для этого README:
 
