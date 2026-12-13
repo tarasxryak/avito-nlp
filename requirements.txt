@@ -1,0 +1,6 @@
+# для analysis/ (ноутбуки запускаются на Kaggle со своим окружением)
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib

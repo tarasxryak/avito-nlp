@@ -1,0 +1,7 @@
+# данные соревнования приватные
+data/
+*.csv
+*.npz
+*.pkl
+__pycache__/
+.ipynb_checkpoints/

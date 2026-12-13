@@ -1,0 +1,117 @@
+{
+ "_note": "Цифры из логов ноутбуков и ответов проверяющей системы Stepik (лидерборд). lb = тест, val_honest = оценка на val (порог подобран на одной половине, счёт на другой, 30 разбиений).",
+ "baselines_val": {
+  "regex_last_buyer_number": 0.453,
+  "regex_first_buyer_number": 0.42,
+  "regex_candidates_logreg_ranker": {
+   "macro": 0.742,
+   "Goods": 0.828,
+   "Transport": 0.862,
+   "Realty": 0.731,
+   "Services": 0.548
+  }
+ },
+ "experiments": [
+  {
+   "id": "01",
+   "name": "ruRoBERTa-large, 1 модель",
+   "short": "Пилот",
+   "val_honest": 0.8847,
+   "lb": {
+    "macro": 0.88764,
+    "Goods": 0.92,
+    "Transport": 0.924,
+    "Realty": 0.903,
+    "Services": 0.804
+   }
+  },
+  {
+   "id": "02",
+   "name": "ruRoBERTa-large, train+val, 3 сида",
+   "short": "3 сида",
+   "val_honest": null,
+   "lb": {
+    "macro": 0.88884,
+    "Goods": 0.922,
+    "Transport": 0.932,
+    "Realty": 0.915,
+    "Services": 0.786
+   }
+  },
+  {
+   "id": "03",
+   "name": "+ XLM-R-large, посимвольный бленд",
+   "short": "+ XLM-R",
+   "val_honest": 0.8996,
+   "lb": {
+    "macro": 0.90609,
+    "Goods": 0.939,
+    "Transport": 0.937,
+    "Realty": 0.911,
+    "Services": 0.838
+   },
+   "val_honest_parts": {
+    "ruRoBERTa": 0.8791,
+    "XLM-R": 0.8755
+   },
+   "xlmr_weight": 0.8
+  },
+  {
+   "id": "04",
+   "name": "+ LLM-реранкер (A-vibe 8B, QLoRA)",
+   "short": "+ LLM",
+   "val_honest": 0.9027,
+   "lb": {
+    "macro": 0.90539,
+    "Goods": 0.939,
+    "Transport": 0.937,
+    "Realty": 0.908,
+    "Services": 0.838
+   },
+   "note": "смесь хуже бленда на val (0.9027 < 0.9043), выбрано alpha=0; LLM одна 0.7696"
+  }
+ ],
+ "pilot_epochs": {
+  "epoch": [
+   1,
+   2,
+   3
+  ],
+  "train_loss": [
+   0.3137,
+   0.1094,
+   0.0564
+  ],
+  "val_macro_f1_thr0": [
+   0.8593,
+   0.8799,
+   0.8817
+  ],
+  "minutes_per_epoch_2xT4": [
+   13.3,
+   13.2,
+   13.2
+  ]
+ },
+ "pilot_thresholds_honest": {
+  "порог 0": [
+   0.8847,
+   0.0155
+  ],
+  "общий подобранный": [
+   0.8779,
+   0.0192
+  ],
+  "по вертикалям": [
+   0.8785,
+   0.0188
+  ]
+ },
+ "pilot_token_alignment": 0.9984,
+ "minutes_measured": {
+  "01": 43.1,
+  "02": 132.4,
+  "03": 328.7,
+  "04": 103.6
+ }
+}
